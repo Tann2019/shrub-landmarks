@@ -1,0 +1,20 @@
+name: ShrubLandmarks
+version: '${version}'
+main: shrub.landmarks.ShrubLandmarks
+api-version: '26.3'
+description: "Named places on your web map, and an action-bar compass that guides you to them."
+website: https://github.com/Tann2019/shrub-landmarks
+authors: [Tan2019]
+softdepend: [squaremap]
+commands:
+  landmark:
+    description: Add, list and find landmarks
+    usage: /landmark add <type> <name> | /landmark list | /landmark go <name>
+    aliases: [landmarks, lm, waypoint, wp]
+    permission: shrublandmarks.use
+permissions:
+  shrublandmarks.use:
+    default: true
+  shrublandmarks.admin:
+    description: Remove or move anyone's landmark, reload
+    default: op

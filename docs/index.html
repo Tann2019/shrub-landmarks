@@ -1,0 +1,719 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ShrubLandmarks: Landmarks</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath fill='%232E8B57' d='M1 1h6v6H1z'/%3E%3Cpath fill='%23fff' fill-opacity='.45' d='M1 1h6v1H1zM3 3h2v2H3z'/%3E%3C/svg%3E">
+<meta name="claude:search" content="Interactive guide to ShrubLandmarks, a Minecraft Paper plugin for named places, squaremap pins and an action-bar compass.">
+<meta name="description" content="Name places, pin them on the web map and follow an arrow back.">
+<meta property="og:title" content="ShrubLandmarks: Landmarks">
+<meta property="og:description" content="Name places, pin them on the web map and follow an arrow back.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tann2019.github.io/shrub-landmarks/">
+<meta property="og:image" content="https://tann2019.github.io/shrub-landmarks/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Commissioner:wght@400;500;600&family=Silkscreen&display=swap" rel="stylesheet">
+<style>
+/* ==== guide base: the same block in every plugin page ==== */
+:root {
+  --paper: #E7ECE3;      /* pale stone-green, not cream */
+  --panel: #F3F6F0;
+  --ink: #1E2A20;        /* moss-black */
+  --muted: #586A5C;
+  --line: #C7D1C4;
+  --good: #2F7D3A;
+  --bad: #B8382F;
+  --accent: #A8682A;     /* each page sets its own after this block */
+  --display: "Marcellus", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  --body: "Commissioner", "Segoe UI", system-ui, sans-serif;
+  --pixel: "Silkscreen", "Courier New", monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #131A15; --panel: #1A231C; --ink: #E2EADE; --muted: #9AAB9D; --line: #2C392F;
+    --good: #7FD08A; --bad: #F07A70; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #131A15; --panel: #1A231C; --ink: #E2EADE; --muted: #9AAB9D; --line: #2C392F;
+  --good: #7FD08A; --bad: #F07A70; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--paper); color: var(--ink); font: 16px/1.6 var(--body); }
+img, svg { max-width: 100%; }
+[hidden] { display: none !important; }
+.wrap { max-width: 60rem; margin: 0 auto; padding-inline: 16px; padding-block: 1.4rem 4rem; display: grid; gap: 3.5rem; }
+h1, h2, h3 { font-family: var(--display); font-weight: 400; text-wrap: balance; margin: 0; line-height: 1.15; }
+h1 { font-size: clamp(2.6rem, 7vw, 4.4rem); letter-spacing: .01em; }
+h2 { font-size: clamp(1.6rem, 3.6vw, 2.2rem); }
+h3 { font-size: 1.2rem; }
+p { margin: 0; max-width: 62ch; }
+a { color: inherit; text-decoration-color: color-mix(in srgb, var(--accent) 70%, transparent); text-underline-offset: .18em; }
+a:hover { text-decoration-color: var(--accent); }
+.lede { font-size: 1.15rem; color: var(--muted); max-width: 48ch; }
+.crumbs { font-size: .9rem; color: var(--muted); margin-bottom: -2rem; }
+.crumbs a { color: var(--muted); text-decoration: none; }
+.crumbs a:hover { color: var(--ink); text-decoration: underline; }
+header { display: grid; gap: .8rem; }
+.rule { height: 6px; width: 7.5rem; border-radius: 1px;
+  background: repeating-linear-gradient(90deg, var(--accent) 0 18px, transparent 18px 24px); }
+section { display: grid; gap: 1.2rem; }
+kbd { font: .78rem/1 var(--pixel); background: var(--panel); border: 1px solid var(--line); border-bottom-width: 2px;
+  border-radius: 4px; padding: .18rem .4rem; color: var(--ink); white-space: nowrap; }
+.btn { font: 500 .95rem var(--body); color: var(--ink); background: var(--panel); border: 1px solid var(--line);
+  border-radius: 999px; padding: .45rem .95rem; cursor: pointer; display: inline-flex; gap: .5rem; align-items: center; }
+.btn[aria-pressed="true"], .btn.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.btn:focus-visible, a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.chips { display: flex; flex-wrap: wrap; gap: .4rem; list-style: none; margin: 0; padding: 0; }
+.chips li { font-size: .9rem; padding: .2rem .6rem; border-radius: 4px; background: var(--panel); border: 1px solid var(--line); }
+.chips.yes li { border-color: color-mix(in srgb, var(--good) 45%, var(--line)); }
+.chips.no li { color: var(--muted); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--bad) 60%, transparent); }
+.blocks { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1.5rem; }
+.blocks h3 { margin-bottom: .5rem; }
+.ref { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 2rem 2.5rem; }
+.ref dl { margin: 0; display: grid; gap: .75rem; align-content: start; }
+.ref dt { font-weight: 600; }
+.ref dd { margin: .1rem 0 0; color: var(--muted); }
+.numbers { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .55rem 1rem; margin: 0; align-content: start; }
+.numbers dt { font: 1.25rem/1.2 var(--display); color: var(--accent); font-variant-numeric: tabular-nums; }
+.numbers dd { margin: 0; color: var(--muted); align-self: center; }
+.note { font-size: .9rem; color: var(--muted); }
+/* Minecraft-looking bits: a chest menu, chat lines, the action bar */
+.mc { font-family: var(--pixel); }
+.mcmenu { background: #C6C6C6; color: #3F3F3F; padding: clamp(6px, 1.4vw, 12px); border: 2px solid; border-color: #fff #555 #555 #fff;
+  box-shadow: 0 0 0 2px #000; font: clamp(.6rem, 1.6vw, .8rem)/1.3 var(--pixel); width: max-content; max-width: 100%; }
+.mcmenu .t { margin-bottom: .55em; }
+.mcmenu .row { display: flex; gap: 2px; }
+.mcmenu .slot { width: clamp(28px, 7vw, 40px); aspect-ratio: 1; background: #8B8B8B; border: 2px solid; border-color: #373737 #fff #fff #373737;
+  display: grid; place-items: center; position: relative; padding: 0; font: inherit; color: #fff; }
+button.slot { cursor: pointer; }
+.mcmenu .slot:hover, .mcmenu .slot.hover { background: #b5b5b5; }
+.mcmenu .slot svg { width: 76%; height: 76%; image-rendering: pixelated; }
+.mcmenu .slot .n { position: absolute; right: 2px; bottom: 0; font: .62rem/1 var(--pixel); color: #fff; text-shadow: 1px 1px 0 #3f3f3f; }
+.mctip { background: #100010; color: #fff; border: 2px solid #2b0b5e; padding: .4em .55em; font: clamp(.6rem, 1.6vw, .8rem)/1.35 var(--pixel); width: max-content; max-width: 100%; }
+.chat { background: rgba(0, 0, 0, .55); color: #fff; font: clamp(.62rem, 1.7vw, .82rem)/1.5 var(--pixel); padding: .5em .7em; border-radius: 2px;
+  display: grid; gap: .1em; text-shadow: 1px 1px 0 #3f3f3f; overflow-wrap: anywhere; }
+.chat .g { color: #aaa; } .chat .y { color: #ffff55; } .chat .gr { color: #55ff55; } .chat .r { color: #ff5555; } .chat .a { color: #FFC94A; }
+.actionbar { font: clamp(.66rem, 1.8vw, .95rem)/1 var(--pixel); color: #FFC94A; text-shadow: 2px 2px 0 #3a2a00; white-space: nowrap; }
+footer { color: var(--muted); font-size: .9rem; border-top: 1px solid var(--line); padding-top: 1.2rem; display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; justify-content: space-between; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+/* ==== end guide base ==== */
+
+/* ==== shared by the plugin pages: download row, install steps, the other plugins ==== */
+.by { font-size: .95rem; color: var(--muted); margin-bottom: -2rem; }
+.by b { color: var(--ink); font-weight: 600; }
+.get { display: flex; flex-wrap: wrap; gap: .6rem .8rem; align-items: center; margin-top: .4rem; }
+.get a { text-decoration: none; }
+.get .main { background: var(--accent); border-color: var(--accent); color: var(--paper); font-weight: 600; }
+.get span { color: var(--muted); font-size: .9rem; }
+.install ol { margin: 0; padding-left: 1.3rem; display: grid; gap: .5rem; max-width: 64ch; }
+.install li::marker { color: var(--accent); font-weight: 600; }
+.install code { font: .9em ui-monospace, Consolas, monospace; background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: .05rem .3rem; overflow-wrap: anywhere; }
+.more ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 0 2rem; }
+.more a { display: block; padding: .65rem 0; text-decoration: none; border-top: 1px solid var(--line); height: 100%; }
+.more a b { font-weight: 600; }
+.more a:hover b { text-decoration: underline; text-decoration-color: var(--accent); }
+.more a span { display: block; color: var(--muted); font-size: .9rem; line-height: 1.4; }
+
+/* ---------- this page ---------- */
+:root { --accent: #2E8B57; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --accent: #6FCF97; }
+}
+:root[data-theme="dark"] { --accent: #6FCF97; }
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* the map table: a top-down map you can walk around on */
+.table { display: grid; gap: 1rem; }
+.stage { position: relative; width: 100%; aspect-ratio: 640 / 352; border-radius: 6px; overflow: hidden; background: #5b9437;
+  box-shadow: 0 0 0 1px var(--line), 0 18px 40px -24px rgba(20, 40, 20, .55); cursor: crosshair; touch-action: manipulation; }
+.stage.over-pin { cursor: pointer; }
+.stage:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.stage .actionbar { position: absolute; left: 50%; bottom: 6%; transform: translateX(-50%); pointer-events: none;
+  color: #fff; text-shadow: 2px 2px 0 rgba(0, 0, 0, .6); transition: opacity .5s ease; }
+.stage .actionbar.faded { opacity: 0; }
+.stage .actionbar { white-space: pre; }
+/* the pixel font has no arrows or triangles: draw those from a symbol font, a little larger */
+.sym { font-family: "Segoe UI Symbol", "Noto Sans Symbols 2", "Apple Symbols", "DejaVu Sans", system-ui, sans-serif; font-weight: 700; font-size: 1.25em; line-height: 0; }
+.hud { position: absolute; left: 1.6%; top: 3%; font: clamp(.48rem, 1.35vw, .72rem)/1.45 var(--pixel); color: #fff;
+  background: rgba(0, 0, 0, .5); padding: .3em .55em; border-radius: 2px; pointer-events: none; text-shadow: 1px 1px 0 #000; }
+.maptip { position: absolute; transform: translate(-50%, calc(-100% - 4px)); background: #fff; color: #222; font: .78rem/1.35 var(--body);
+  padding: .35rem .6rem; border-radius: 4px; box-shadow: 0 3px 10px rgba(0, 0, 0, .35); pointer-events: none; white-space: nowrap; z-index: 2; }
+.maptip b { font-weight: 600; }
+.maptip span { color: #666; }
+.controls { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.controls .end { margin-left: auto; }
+.caption { color: var(--muted); }
+
+.guide-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 1.6rem 2rem; align-items: start; }
+.lmchat { background: rgba(14, 16, 14, .9); gap: .15em; min-height: 13.5em; align-content: start; }
+.lmchat #listHead, .lmchat .line { white-space: pre-wrap; }
+.lmchat .line { all: unset; display: block; white-space: pre-wrap; cursor: pointer; padding: 0 .25em; margin: 0 -.25em; border-radius: 2px; overflow-wrap: anywhere; }
+.lmchat .line:hover { background: rgba(255, 255, 255, .12); }
+.lmchat .line:focus-visible { background: rgba(255, 255, 255, .12); box-shadow: 0 0 0 2px #6FCF97; }
+.lmchat .lm { color: #6FCF97; } .lmchat .w { color: #fff; } .lmchat .dk { color: #8f948f; } .lmchat .gy { color: #c4c7c4; }
+.lmchat .gn { color: #55FF55; } .lmchat .sys { margin-top: .5em; min-height: 1.5em; }
+.read { margin: 0; padding: 0; list-style: none; display: grid; gap: .8rem; }
+.read li { display: grid; grid-template-columns: 2.4rem minmax(0, 1fr); gap: .8rem; align-items: baseline; }
+.read .k { font: .95rem/1 var(--pixel); color: var(--accent); text-align: center; }
+.read .k.sym { font-size: 1.2rem; line-height: 1; }
+.read p { color: var(--muted); }
+.read b { color: var(--ink); font-weight: 600; }
+
+/* pin legend */
+.legend { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: 1.1rem 1.6rem; }
+.legend li { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: .15rem .8rem; align-items: center; }
+.legend svg { grid-row: span 2; width: 44px; height: 44px; }
+.legend b { font: 1.15rem/1.2 var(--display); font-weight: 400; }
+.legend kbd { white-space: normal; overflow-wrap: anywhere; justify-self: start; line-height: 1.35; }
+
+/* who sees what */
+.views { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1rem; }
+.view { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 1rem 1.1rem 1.1rem; display: grid; gap: .7rem; align-content: start; }
+.view h3 { font-size: 1.15rem; }
+.view ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .4rem; }
+.view li { display: flex; align-items: center; gap: .55rem; font-size: .95rem; min-width: 0; }
+.view li svg { width: 22px; height: 22px; flex: none; }
+.view li.gone { color: var(--muted); }
+.view li.gone span:not(.tag) { text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--bad) 60%, transparent); }
+.view li.gone svg { opacity: .3; }
+.tag { font-size: .72rem; border: 1px solid var(--line); border-radius: 999px; padding: 0 .5rem; color: var(--muted); white-space: nowrap; }
+.rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1rem 2.5rem; margin: 0; }
+.rules dt { font-weight: 600; }
+.rules dd { margin: .15rem 0 0; color: var(--muted); }
+
+@media (max-width: 720px) {
+  .guide-grid { grid-template-columns: 1fr; }
+  .controls .end { margin-left: 0; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="by"><b>ShrubLandmarks</b>, a plugin for Paper servers</p>
+  <header>
+    <div class="rule" aria-hidden="true"></div>
+    <h1>Landmarks</h1>
+    <p class="lede">Name a place where you stand, see it pinned on the server's web map, and follow an arrow above your hotbar back to it.</p>
+    <div class="get"><a class="btn main" href="https://github.com/Tann2019/shrub-landmarks/releases/latest">Download</a><a class="btn" href="https://github.com/Tann2019/shrub-landmarks">Code on GitHub</a><span>Version 1.1.0 for Paper 26.3, Java 25. Free, MIT licensed.</span></div>
+  </header>
+
+  <section class="table" aria-labelledby="tryTitle">
+    <h2 id="tryTitle" class="sr-only">Try guiding</h2>
+    <div class="stage" id="stage" tabindex="0" role="group"
+         aria-label="Top-down map. Left and right arrow keys turn, up walks forward, down walks back. Pick a landmark from the list below the map to be guided to it.">
+      <canvas id="world" aria-hidden="true"></canvas>
+      <div class="hud" id="hud" aria-hidden="true"></div>
+      <div class="maptip" id="tip" hidden></div>
+      <div class="actionbar" id="bar" aria-hidden="true"></div>
+    </div>
+    <div class="controls">
+      <button class="btn" id="left" type="button" aria-label="Turn left">↺ Turn left</button>
+      <button class="btn" id="fwd" type="button">Step forward</button>
+      <button class="btn" id="right" type="button" aria-label="Turn right">Turn right ↻</button>
+      <button class="btn end" id="stop" type="button" disabled>/landmark stop</button>
+    </div>
+    <p class="caption">You're Alex. Click a pin, or a line in the list, to be guided there. Then click the map to walk, or turn and step with the buttons or the arrow keys.</p>
+    <p class="sr-only" aria-live="polite" id="live"></p>
+
+    <div class="guide-grid">
+      <div class="chat lmchat mc" id="chat" aria-label="Chat after typing /landmark list">
+        <div id="listHead"><span class="lm">⚑ </span><span class="w" id="listCount"></span></div>
+        <div id="list"></div>
+        <div class="sys" id="sys" aria-live="polite"></div>
+      </div>
+      <ul class="read">
+        <li><span class="k sym" aria-hidden="true">↗</span><p><b>The arrow is relative to where you face.</b> ↑ means straight ahead, ↗ ahead and to your right, ↓ behind you. Turn until it points up and walk.</p></li>
+        <li><span class="k sym" aria-hidden="true">▲</span><p><b>The distance is across the ground.</b> Height only shows once it's 8 blocks or more: ▲ 28 up for a lighthouse top, ▼ 24 down for a base under your feet.</p></li>
+        <li><span class="k" aria-hidden="true">6</span><p><b>Within 6 blocks you've arrived.</b> The action bar says so and guiding stops.</p></li>
+        <li><span class="k" aria-hidden="true">SE</span><p><b>The list uses compass directions</b> from where you stand, nearest first. Click a line to be guided there.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <section aria-labelledby="pinsTitle">
+    <h2 id="pinsTitle">Seven kinds of pin</h2>
+    <p>Pick the type when you add a landmark. It sets the pin's colour and symbol on the web map and the colour of its name in chat.</p>
+    <ul class="legend" id="legend"></ul>
+  </section>
+
+  <section aria-labelledby="whoTitle">
+    <h2 id="whoTitle">Who sees what</h2>
+    <p>Landmarks are public unless you say otherwise. Here Alex has made "My Base" private.</p>
+    <div class="views" id="views"></div>
+    <dl class="rules">
+      <div><dt>Public, the default</dt><dd>On the server's web map, if it runs squaremap, and in everyone's <kbd>/landmark list</kbd>. Hover a pin on the map for its name, type, owner and x/z.</dd></div>
+      <div><dt>Private</dt><dd><kbd>/landmark private &lt;name&gt;</kbd> takes it off the map and out of other players' lists. Only you and admins see it. <kbd>/landmark public &lt;name&gt;</kbd> shares it again.</dd></div>
+      <div><dt>Names</dt><dd>Each name is used once, whatever the capitals. Formatting codes are stripped, and the map shows names as plain text, so nobody can sneak code onto it.</dd></div>
+    </dl>
+  </section>
+
+  <section aria-labelledby="refTitle" style="gap:1.6rem">
+    <h2 id="refTitle">Quick reference</h2>
+    <div class="ref">
+      <dl>
+        <div><dt>Add one where you stand</dt><dd><kbd>/landmark add &lt;type&gt; &lt;name&gt;</kbd>, like <kbd>/landmark add farm Wheat Farm</kbd>. Types: base, shop, farm, portal, village, build, spot.</dd></div>
+        <div><dt>See them</dt><dd><kbd>/landmark list</kbd>, nearest first. Add a type, a player's name or <kbd>mine</kbd> to narrow it down.</dd></div>
+        <div><dt>Be guided</dt><dd><kbd>/landmark go &lt;name&gt;</kbd>. Any part of a name works if only one landmark matches; if several do, it asks which one. Tab completes whole names, spaces and all.</dd></div>
+        <div><dt>Stop</dt><dd><kbd>/landmark stop</kbd>, or <kbd>/landmark go</kbd> with no name.</dd></div>
+        <div><dt>Move or remove</dt><dd><kbd>/landmark move &lt;name&gt;</kbd> moves it to where you stand. <kbd>/landmark remove &lt;name&gt;</kbd> deletes it. Only the owner or an admin can.</dd></div>
+        <div><dt>Shorter</dt><dd><kbd>/lm</kbd>, <kbd>/wp</kbd>, <kbd>/waypoint</kbd> and <kbd>/landmarks</kbd> all work.</dd></div>
+      </dl>
+      <dl class="numbers">
+        <dt>20</dt><dd>landmarks each (admins have no limit)</dd>
+        <dt>32</dt><dd>characters in a name, at most</dd>
+        <dt>6</dt><dd>blocks: guiding stops this close</dd>
+        <dt>8</dt><dd>blocks of height before ▲ up or ▼ down shows</dd>
+        <dt>12</dt><dd>lines in <kbd>/landmark list</kbd>, then "…and more"</dd>
+        <dt>22 px</dt><dd>pins on the web map</dd>
+      </dl>
+    </div>
+    <p>If the landmark is in another dimension, the action bar tells you which one and its coordinates instead of an arrow. Admins can move, remove and see anyone's landmarks.</p>
+    <p class="note">These are the defaults. A server can change the landmark limit, name length, arrival distance and pin size.</p>
+  </section>
+
+  <section class="install" aria-labelledby="installTitle">
+    <h2 id="installTitle">Put it on your server</h2>
+    <ol>
+      <li>Download the jar from the <a href="https://github.com/Tann2019/shrub-landmarks/releases/latest">latest release</a> and put it in your server's <code>plugins/</code> folder.</li>
+      <li>For pins on a web map, add <a href="https://modrinth.com/plugin/squaremap">squaremap</a> too. Everything else works without it.</li>
+      <li>Restart the server.</li>
+    </ol>
+  </section>
+
+  <section class="more" aria-labelledby="moreTitle">
+    <h2 id="moreTitle">More plugins</h2>
+    <ul>
+      <li><a href="https://tann2019.github.io/shrub-post/"><b>Mail and bounties</b><span>Letters, parcels and a bounty board that work while players are offline.</span></a></li>
+      <li><a href="https://tann2019.github.io/shrub-goals/"><b>Weekly goals</b><span>One shared target a week. Everyone who helps gets the reward.</span></a></li>
+      <li><a href="https://tann2019.github.io/shrub-deaths/"><b>Death notices</b><span>Every player death posted to Discord, worded as the game says it.</span></a></li>
+      <li><a href="https://tann2019.github.io/shrub-afk/"><b>AFK and stats</b><span>Idle players fade to grey, and anyone can look up stats.</span></a></li>
+      <li><a href="https://tann2019.github.io/shrub-sort/"><b>Sorted chests</b><span>Sneak and right-click a chest to sort it in creative order.</span></a></li>
+      <li><a href="https://tann2019.github.io/crystal-trainer/"><b>Crystal practice</b><span>Kits, duels, battles and dummies for a PvP practice server.</span></a></li>
+      <li><a href="https://tann2019.github.io/via-indignata/"><b>Fast travel by road</b><span>Fast travel between signs, but only along roads you built.</span></a></li>
+    </ul>
+  </section>
+
+  <footer><span>Pins show on the web map when the server runs squaremap.</span><a href="https://github.com/Tann2019/shrub-landmarks/issues">Report a problem</a></footer>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  // ------------------------------------------------------------ the plugin's maths, ported as is
+  const ARROWS = ["↑", "↗", "→", "↘", "↓", "↙", "←", "↖"];
+  const COMPASS = ["S", "SW", "W", "NW", "N", "NE", "E", "SE"];
+  /** Which of 8 directions a landmark is in. yaw 0 = a compass sector (COMPASS, 0 = south); the player's yaw = relative to facing (ARROWS). */
+  function sector(px, pz, l, yaw) {
+    const dx = l.x + 0.5 - px, dz = l.z + 0.5 - pz;
+    const bearing = Math.atan2(-dx, dz) * 180 / Math.PI;           // Minecraft yaw: 0 = south, 90 = west
+    const rel = ((bearing - yaw) % 360 + 360) % 360;
+    return Math.round(rel / 45) % 8;
+  }
+  const distSq = (l, px, pz) => { const dx = l.x + 0.5 - px, dz = l.z + 0.5 - pz; return dx * dx + dz * dz; };
+  const distance = b => b >= 1000 ? (b / 1000).toFixed(1) + " km" : Math.round(b) + " m";
+  const ARRIVE = 6;
+
+  // ------------------------------------------------------------ the landmarks (Landmarks.Kind colours)
+  const KINDS = {
+    base: { label: "Base", rgb: 0x3B82F6, ex: "/landmark add base Hillside House" },
+    shop: { label: "Shop", rgb: 0xF59E0B, ex: "/landmark add shop Market" },
+    farm: { label: "Farm", rgb: 0x22C55E, ex: "/landmark add farm Wheat Farm" },
+    portal: { label: "Portal", rgb: 0x8B5CF6, ex: "/landmark add portal North Portal" },
+    village: { label: "Village", rgb: 0x14B8A6, ex: "/landmark add village Willow Village" },
+    build: { label: "Build", rgb: 0xEF4444, ex: "/landmark add build Lighthouse" },
+    spot: { label: "Spot", rgb: 0x6B7280, ex: "/landmark add spot Big Ravine" },
+  };
+  const ME = "Alex";
+  const MARKS = [
+    { name: "Market", kind: "shop", x: 70, y: 65, z: 30, owner: "Sam" },
+    { name: "North Portal", kind: "portal", x: 24, y: 64, z: -70, owner: "Steve" },
+    { name: "Lighthouse", kind: "build", x: 118, y: 92, z: -54, owner: "Sam" },
+    { name: "Wheat Farm", kind: "farm", x: -92, y: 64, z: 38, owner: "Alex" },
+    { name: "Willow Village", kind: "village", x: -120, y: 63, z: -40, owner: "Steve" },
+    { name: "My Base", kind: "base", x: -30, y: 40, z: 60, owner: "Alex", hidden: true },
+  ];
+  const hex = n => "#" + n.toString(16).padStart(6, "0");
+  /** java.awt.Color.darker() twice, as MapLayer outlines its pins. */
+  const darker2 = n => { let r = n >> 16 & 255, g = n >> 8 & 255, b = n & 255;
+    for (let i = 0; i < 2; i++) { r = Math.floor(r * .7); g = Math.floor(g * .7); b = Math.floor(b * .7); }
+    return (r << 16) | (g << 8) | b; };
+
+  // ------------------------------------------------------------ pins: MapLayer.pin, as SVG path data (64 x 64, tip at 32,62)
+  const TEAR = "M20.116 43.514A22 22 0 1 1 43.884 43.514L32 62Z";      // the circle plus the tip, as one outline
+  const W_ = "#fff";
+  function ellipse(cx, cy, rx, ry, deg, px, py) {                    // an ellipse rotated deg around (px, py), like AffineTransform
+    const t = deg * Math.PI / 180, c = Math.cos(t), s = Math.sin(t);
+    const vx = cx - px, vy = cy - py, ncx = px + vx * c - vy * s, ncy = py + vx * s + vy * c;
+    const ax = rx * c, ay = rx * s, f = v => +v.toFixed(3);
+    return `M${f(ncx + ax)} ${f(ncy + ay)}A${rx} ${ry} ${deg} 1 0 ${f(ncx - ax)} ${f(ncy - ay)}A${rx} ${ry} ${deg} 1 0 ${f(ncx + ax)} ${f(ncy + ay)}Z`;
+  }
+  function roundRect(x, y, w, h, r) {
+    return `M${x + r} ${y}h${w - 2 * r}a${r} ${r} 0 0 1 ${r} ${r}v${h - 2 * r}a${r} ${r} 0 0 1 -${r} ${r}h-${w - 2 * r}a${r} ${r} 0 0 1 -${r} -${r}v-${h - 2 * r}a${r} ${r} 0 0 1 ${r} -${r}Z`;
+  }
+  function star(cx, cy, o, i) {
+    let d = "";
+    for (let k = 0; k < 10; k++) {
+      const r = k % 2 === 0 ? o : i, a = Math.PI / 5 * k - Math.PI / 2;
+      d += (k ? "L" : "M") + (cx + r * Math.cos(a)).toFixed(3) + " " + (cy + r * Math.sin(a)).toFixed(3);
+    }
+    return d + "Z";
+  }
+  const GLYPH = {
+    base: c => [{ d: "M19 26L32 13L45 26Z", fill: W_ }, { d: "M23 25h18v13h-18Z", fill: W_ }, { d: "M29 30h6v8h-6Z", fill: c }],
+    shop: () => [{ d: "M38 19A6 7 0 0 0 26 19", stroke: W_ }, { d: roundRect(21, 19, 22, 18, 2.5), fill: W_ }],
+    farm: () => [{ d: "M32 38L32 20", stroke: W_ }, { d: ellipse(38.5, 20.5, 6.5, 3.5, -35, 32, 21), fill: W_ }, { d: ellipse(25.5, 26.5, 6.5, 3.5, 35, 32, 27), fill: W_ }],
+    portal: () => [{ d: roundRect(24, 12, 16, 26, 1.5), stroke: W_ }, { d: "M27 15h10v20h-10Z", fill: "rgba(255,255,255,.47)" }],
+    village: () => [{ d: "M21 34C25 31 23 15 32 14C41 15 39 31 43 34Z", fill: W_ }, { d: ellipse(32, 36.5, 3, 2.5, 0, 32, 36.5), fill: W_ }],
+    build: () => [{ d: star(32, 25, 13, 5.5), fill: W_ }],
+    spot: () => [{ d: ellipse(32, 25, 7, 7, 0, 32, 25), fill: W_ }],
+  };
+  function pinSVG(kind) {
+    const k = KINDS[kind], col = hex(k.rgb);
+    let s = `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="${TEAR}" fill="${col}" stroke="${hex(darker2(k.rgb))}" stroke-width="3"/>`;
+    for (const p of GLYPH[kind](col)) {
+      s += p.stroke ? `<path d="${p.d}" fill="none" stroke="${p.stroke}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>`
+                    : `<path d="${p.d}" fill="${p.fill}"/>`;
+    }
+    return s + "</svg>";
+  }
+  const PIN_PATHS = {};
+  for (const kind in KINDS) PIN_PATHS[kind] = { tear: new Path2D(TEAR), parts: GLYPH[kind](hex(KINDS[kind].rgb)).map(p => ({ ...p, path: new Path2D(p.d) })) };
+
+  // ------------------------------------------------------------ the world: 40 x 22 tiles of 16 px, 8 blocks a tile
+  const T = 16, BPT = 8, W = 40, H = 22, X0 = -160, Z0 = -88;
+  const toTile = (x, z) => ({ tx: (x - X0) / BPT, tz: (z - Z0) / BPT });
+  const toWorld = (tx, tz) => ({ x: tx * BPT + X0, z: tz * BPT + Z0 });
+  function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
+  function tex(paint, seed) { const c = document.createElement("canvas"); c.width = c.height = T; paint(c.getContext("2d"), rng(seed)); return c; }
+  const px = (g, x, y, col) => { g.fillStyle = col; g.fillRect(x, y, 1, 1); };
+  const speckle = (base, cols, n) => (g, r) => { g.fillStyle = base; g.fillRect(0, 0, T, T); for (let k = 0; k < n; k++) px(g, (r() * T) | 0, (r() * T) | 0, cols[(r() * cols.length) | 0]); };
+  const TEX = {
+    grass: [0, 1, 2, 3].map(i => tex(speckle("#5E9A38", ["#6AA842", "#548E31", "#73B04A", "#4E862D"], 70), 11 + i * 97)),
+    path: tex(speckle("#9A7B4C", ["#A98A58", "#86683D", "#B39461"], 60), 21),
+    sand: tex(speckle("#DCCFA0", ["#E6DAAE", "#CDBF8E", "#D4C796"], 50), 31),
+    water: tex((g, r) => { g.fillStyle = "#3F6FD8"; g.fillRect(0, 0, T, T);
+      for (let k = 0; k < 9; k++) { g.fillStyle = r() > .5 ? "#5784E4" : "#3562C4"; g.fillRect((r() * 12) | 0, (r() * T) | 0, 3 + ((r() * 3) | 0), 1); } }, 41),
+    planks: tex((g, r) => { g.fillStyle = "#A2834F"; g.fillRect(0, 0, T, T); g.fillStyle = "#86683C";
+      for (let y = 3; y < T; y += 4) g.fillRect(0, y, T, 1);
+      for (let y = 0; y < T; y += 4) g.fillRect(((y / 4) % 2 ? 11 : 4), y, 1, 3);
+      for (let k = 0; k < 20; k++) px(g, (r() * T) | 0, (r() * T) | 0, "#B08F5A"); }, 51),
+    stone: tex(speckle("#7D7D7D", ["#8A8A8A", "#6E6E6E", "#757575"], 70), 61),
+    farm: tex((g, r) => { g.fillStyle = "#6E4A2A"; g.fillRect(0, 0, T, T);
+      for (let x = 1; x < T; x += 4) { g.fillStyle = "#C9B23E"; g.fillRect(x, 0, 2, T); for (let y = 0; y < T; y += 2) px(g, x + ((r() * 2) | 0), y, r() > .5 ? "#A9C24A" : "#DCC55A"); } }, 71),
+    roof: tex((g, r) => { g.fillStyle = "#6B4A2E"; g.fillRect(0, 0, T, T); g.fillStyle = "#553A23";
+      for (let y = 2; y < T; y += 3) g.fillRect(0, y, T, 1); g.fillStyle = "#7E5A39"; g.fillRect(7, 0, 2, T); }, 81),
+    obsidian: tex((g, r) => { g.fillStyle = "#1B1328"; g.fillRect(0, 0, T, T); for (let k = 0; k < 30; k++) px(g, (r() * T) | 0, (r() * T) | 0, "#33254F");
+      g.fillStyle = "#7C3FD6"; g.fillRect(4, 4, 8, 8); for (let k = 0; k < 14; k++) px(g, 4 + ((r() * 8) | 0), 4 + ((r() * 8) | 0), r() > .5 ? "#A46BF2" : "#5E2AB0"); }, 91),
+    cave: tex((g, r) => { g.fillStyle = "#7D7D7D"; g.fillRect(0, 0, T, T); for (let k = 0; k < 50; k++) px(g, (r() * T) | 0, (r() * T) | 0, r() > .5 ? "#8A8A8A" : "#6A6A6A");
+      g.fillStyle = "#1c1c1c"; g.fillRect(4, 5, 8, 7); g.fillStyle = "#2d2d2d"; g.fillRect(5, 4, 6, 1); }, 101),
+  };
+
+  // which tile is where
+  const grid = [];
+  for (let tz = 0; tz < H; tz++) {
+    const row = [];
+    for (let tx = 0; tx < W; tx++) {
+      const c = 13.5 + 0.9 * Math.sin(tz * 0.55);                      // a river, wandering north to south
+      const dr = Math.abs(tx + 0.5 - c), ds = Math.hypot(tx + 0.5 - 42, tz + 0.5 + 2);   // and the sea in the north-east
+      row.push(ds < 9 ? "water" : ds < 10.5 ? "sand" : dr < 1.05 ? "water" : dr < 1.7 ? "sand" : "grass");
+    }
+    grid.push(row);
+  }
+  const set = (tx, tz, t) => { if (tx >= 0 && tx < W && tz >= 0 && tz < H) grid[tz][tx] = t; };
+  const road = (tx, tz) => { if (tx < 0 || tx >= W || tz < 0 || tz >= H) return; set(tx, tz, grid[tz][tx] === "water" ? "planks" : "path"); };
+  for (let tx = 1; tx <= 33; tx++) road(tx, 11);
+  for (let tz = 1; tz <= 20; tz++) road(20, tz);
+  for (let tx = 20; tx <= 23; tx++) road(tx, 3);
+  for (let tz = 11; tz <= 14; tz++) road(28, tz);
+  for (let tz = 5; tz <= 11; tz++) road(33, tz);
+  for (let tz = 11; tz <= 14; tz++) road(8, tz);
+  for (let tz = 7; tz <= 11; tz++) road(5, tz);
+  for (let tx = 17; tx <= 20; tx++) road(tx, 18);
+  for (let tx = 6; tx <= 10; tx++) for (let tz = 14; tz <= 17; tz++) set(tx, tz, "farm");
+  for (const [tx, tz] of [[3, 5], [6, 5], [4, 7], [7, 7]]) set(tx, tz, "roof");
+  for (const [tx, tz] of [[4, 5], [5, 5], [5, 6], [4, 6], [6, 6]]) set(tx, tz, "path");
+  for (let tx = 27; tx <= 30; tx++) for (let tz = 14; tz <= 15; tz++) set(tx, tz, "planks");
+  set(23, 2, "obsidian"); set(34, 4, "stone"); set(16, 18, "cave");
+
+  const ground = document.createElement("canvas");
+  ground.width = W * T; ground.height = H * T;
+  (() => {
+    const g = ground.getContext("2d");
+    for (let tz = 0; tz < H; tz++) for (let tx = 0; tx < W; tx++) {
+      const t = grid[tz][tx];
+      g.drawImage(t === "grass" ? TEX.grass[(tx * 7 + tz * 13) % 4] : TEX[t], tx * T, tz * T);
+    }
+    // market stalls: coloured awnings
+    [["#C0392B", 27], ["#2E86C1", 29]].forEach(([c, tx]) => { g.fillStyle = c; g.fillRect(tx * T + 2, 14 * T + 2, 12, 5); g.fillStyle = "#fff"; for (let x = 2; x < 14; x += 4) g.fillRect(tx * T + x, 14 * T + 2, 2, 5); });
+    // the lighthouse from above: a white tower with a red band and a lamp
+    g.fillStyle = "rgba(0,0,0,.3)"; g.beginPath(); g.arc(34 * T + 9.5, 4 * T + 9.5, 6.5, 0, Math.PI * 2); g.fill();
+    g.fillStyle = "#F2F2EE"; g.beginPath(); g.arc(34 * T + 8, 4 * T + 8, 6.5, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = "#C0392B"; g.lineWidth = 2; g.beginPath(); g.arc(34 * T + 8, 4 * T + 8, 4.2, 0, Math.PI * 2); g.stroke();
+    g.fillStyle = "#FFD45A"; g.fillRect(34 * T + 6, 4 * T + 6, 4, 4);
+    // trees, but not on roads, by landmarks or in water
+    const r = rng(7);
+    const near = (tx, tz) => MARKS.some(m => { const p = toTile(m.x, m.z); return Math.abs(p.tx - tx - .5) < 2 && Math.abs(p.tz - tz - .5) < 2; });
+    for (let tz = 0; tz < H; tz++) for (let tx = 0; tx < W; tx++) {
+      const roll = r();
+      if (grid[tz][tx] !== "grass" || roll > 0.085 || near(tx, tz) || (Math.abs(tx - 20) < 2 && Math.abs(tz - 11) < 2)) continue;
+      const cx = tx * T + 8 + (r() * 4 - 2), cy = tz * T + 8 + (r() * 4 - 2);
+      g.fillStyle = "rgba(0,0,0,.28)"; g.beginPath(); g.arc(cx + 2, cy + 2.5, 6.5, 0, Math.PI * 2); g.fill();
+      g.fillStyle = "#2F6B22"; g.beginPath(); g.arc(cx, cy, 6.5, 0, Math.PI * 2); g.fill();
+      g.fillStyle = "#3E8A2C"; g.beginPath(); g.arc(cx - 1.5, cy - 1.5, 3.8, 0, Math.PI * 2); g.fill();
+      for (let k = 0; k < 6; k++) px(g, (cx - 5 + r() * 10) | 0, (cy - 5 + r() * 10) | 0, "#285C1C");
+    }
+  })();
+
+  // ------------------------------------------------------------ state
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const player = { x: 0.5, y: 64, z: 0.5, yaw: 180 };               // standing on the crossroads, facing north
+  let target = null, walkTo = null, hover = null, arrivedAt = 0, arrivedName = "";
+
+  // ------------------------------------------------------------ canvas
+  const stage = document.getElementById("stage"), cv = document.getElementById("world"), ctx = cv.getContext("2d");
+  let scale = 1;
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = Math.round(stage.clientWidth * dpr); cv.height = Math.round(stage.clientHeight * dpr);
+    scale = cv.width / (W * T);
+    draw(performance.now());
+  }
+  const screen = (x, z) => ({ sx: (x - X0) / BPT * T, sy: (z - Z0) / BPT * T });
+  const PIN = 26;                                                       // pin height on the stage, in tile pixels
+
+  function drawPin(kind, sx, sy, size) {
+    const k = size / 64, p = PIN_PATHS[kind];
+    ctx.save();
+    ctx.translate(sx - 32 * k, sy - 62 * k); ctx.scale(k, k);
+    ctx.fillStyle = hex(KINDS[kind].rgb); ctx.fill(p.tear);
+    ctx.lineWidth = 3; ctx.strokeStyle = hex(darker2(KINDS[kind].rgb)); ctx.stroke(p.tear);
+    for (const part of p.parts) {
+      if (part.stroke) { ctx.lineWidth = 3.5; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = part.stroke; ctx.stroke(part.path); }
+      else { ctx.fillStyle = part.fill; ctx.fill(part.path); }
+    }
+    ctx.restore();
+  }
+
+  function draw(now) {
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(ground, 0, 0);
+    // the guided landmark pulses
+    if (target) {
+      const { sx, sy } = screen(target.x + .5, target.z + .5);
+      const k = reduce ? .5 : (now / 1100) % 1;
+      ctx.strokeStyle = `rgba(255,255,255,${(0.9 * (1 - k)).toFixed(2)})`; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(sx, sy, 4 + k * 14, 0, Math.PI * 2); ctx.stroke();
+    }
+    // the player, with a cone showing where they face
+    const { sx, sy } = screen(player.x, player.z);
+    const ang = Math.atan2(Math.cos(player.yaw * Math.PI / 180), -Math.sin(player.yaw * Math.PI / 180));   // screen angle of the look vector
+    ctx.save();
+    ctx.translate(sx, sy);
+    const cone = ctx.createRadialGradient(0, 0, 4, 0, 0, 46);
+    cone.addColorStop(0, "rgba(255,255,240,.45)"); cone.addColorStop(1, "rgba(255,255,240,0)");
+    ctx.fillStyle = cone;
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, 46, ang - .5, ang + .5); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "rgba(0,0,0,.3)"; ctx.beginPath(); ctx.ellipse(1.5, 2, 6.5, 6.5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.rotate(ang);
+    ctx.fillStyle = "#3b2516"; ctx.fillRect(-5, -5, 10, 10);          // hair
+    ctx.fillStyle = "#c8946b"; ctx.fillRect(2, -4, 3, 8);             // face, toward where they look
+    ctx.fillStyle = "#4a2f1d"; ctx.fillRect(-5, -5, 2, 10);
+    ctx.fillStyle = "#fff"; ctx.fillRect(4, -3, 1, 1); ctx.fillRect(4, 2, 1, 1);
+    ctx.restore();
+    // pins on top, southern ones last so they overlap like on a map
+    const shown = MARKS.slice().sort((a, b) => a.z - b.z);
+    for (const m of shown) { const p = screen(m.x + .5, m.z + .5); drawPin(m.kind, p.sx, p.sy, m === hover ? PIN + 4 : PIN); }
+  }
+
+  // ------------------------------------------------------------ the action bar and the HUD (what guide() sends every 10 ticks)
+  const bar = document.getElementById("bar"), hud = document.getElementById("hud"), live = document.getElementById("live");
+  let lastBar = "", lastSpoken = "";
+  const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  function guideText() {
+    if (!target) return null;
+    const dist = Math.sqrt(distSq(target, player.x, player.z));
+    if (dist <= ARRIVE) return { arrived: true };
+    const dy = target.y - Math.floor(player.y);
+    const height = Math.abs(dy) < 8 ? "" : dy > 0 ? "  ▲ " + dy + " up" : "  ▼ " + (-dy) + " down";
+    return { arrow: ARROWS[sector(player.x, player.z, target, player.yaw)], name: target.name, rest: "  " + distance(dist) + height };   // as guide() sends it
+  }
+  function updateBar(now) {
+    const g = guideText();
+    let html = "", spoken = "";
+    if (g && g.arrived) {
+      arrivedName = target.name; arrivedAt = now;
+      target = null; refreshStop();                                   // guiding stops on arrival
+      spoken = "You've arrived at " + arrivedName;
+    }
+    if (g && !g.arrived) {
+      html = `<span class="sym" style="color:#FFAA00">${g.arrow}</span><span style="color:#FFAA00"> </span><span style="color:${hex(KINDS[target.kind].rgb)}">${esc(g.name)}</span>` +
+        `<span>${esc(g.rest).replace(/[▲▼]/, t => `<span class="sym">${t}</span>`)}</span>`;
+      spoken = `${g.name}: ${["ahead", "ahead and to the right", "to the right", "behind, to the right", "behind you", "behind, to the left", "to the left", "ahead and to the left"][ARROWS.indexOf(g.arrow)]}`;
+    } else if (arrivedName && now - arrivedAt < 3000) {
+      html = `<span style="color:#55FF55">You've arrived at ${esc(arrivedName)}</span>`;
+    }
+    if (html !== lastBar) {
+      if (html) { bar.innerHTML = html; bar.classList.remove("faded"); } else bar.classList.add("faded");
+      lastBar = html;
+    }
+    if (spoken && spoken !== lastSpoken) { live.textContent = spoken; lastSpoken = spoken; }
+    const facing = COMPASS[Math.round((((player.yaw % 360) + 360) % 360) / 45) % 8];
+    const h = `x ${Math.floor(player.x)}, z ${Math.floor(player.z)}<br>facing ${facing}`;
+    if (hud.innerHTML !== h) hud.innerHTML = h;
+  }
+
+  // ------------------------------------------------------------ /landmark list, live
+  const listEl = document.getElementById("list"), sys = document.getElementById("sys");
+  document.getElementById("listCount").textContent = MARKS.length + " landmarks, nearest first:";
+  const lines = new Map();
+  for (const m of MARKS) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "line"; b.dataset.go = m.name; b.title = "Click to be guided there";
+    b.innerHTML = `<span style="color:${hex(KINDS[m.kind].rgb)}"> ■ </span><span class="w">${esc(m.name)}</span>` +
+      `<span class="dk">  ${KINDS[m.kind].label} · ${m.owner}${m.hidden ? " · private" : ""} · </span><span class="gy"></span>`;
+    b.addEventListener("click", () => go(m));
+    lines.set(m, b);
+  }
+  let lastOrder = "";
+  function updateList() {
+    const sorted = MARKS.slice().sort((a, b) => distSq(a, player.x, player.z) - distSq(b, player.x, player.z));
+    const order = sorted.map(m => m.name).join("|");
+    if (order !== lastOrder) { for (const m of sorted) listEl.appendChild(lines.get(m)); lastOrder = order; }
+    for (const m of sorted) {
+      const t = distance(Math.sqrt(distSq(m, player.x, player.z))) + " " + COMPASS[sector(player.x, player.z, m, 0)];
+      const span = lines.get(m).lastElementChild;
+      if (span.textContent !== t) span.textContent = t;
+    }
+  }
+  function say(html) { sys.innerHTML = html; }
+
+  // ------------------------------------------------------------ what the commands do
+  const stopBtn = document.getElementById("stop");
+  function refreshStop() { stopBtn.disabled = !target; }
+  function go(m) {
+    target = m; arrivedName = ""; lastSpoken = "";
+    say(`<span class="lm">⚑ </span><span class="gn">Guiding you to "${esc(m.name)}" - follow the arrow above your hotbar. </span><span class="gy">[stop]</span>`);
+    refreshStop();
+  }
+  stopBtn.addEventListener("click", () => {
+    if (!target) return;
+    target = null; arrivedName = ""; live.textContent = "Stopped guiding."; lastSpoken = "";
+    say(`<span class="lm">⚑ </span><span class="gy">Stopped guiding.</span>`);
+    refreshStop();
+  });
+  const turn = deg => { player.yaw = ((player.yaw + deg) % 360 + 360) % 360; };
+  function step(blocks) {
+    const t = player.yaw * Math.PI / 180;
+    walk(player.x - Math.sin(t) * blocks, player.z + Math.cos(t) * blocks, false);
+  }
+  function walk(x, z, face) {
+    const lo = toWorld(0.3, 0.3), hi = toWorld(W - 0.3, H - 0.3);
+    x = Math.max(lo.x, Math.min(hi.x, x)); z = Math.max(lo.z, Math.min(hi.z, z));
+    if (face) player.yaw = ((Math.atan2(-(x - player.x), z - player.z) * 180 / Math.PI) + 360) % 360;
+    if (reduce) { player.x = x; player.z = z; walkTo = null; }
+    else walkTo = { x, z };
+  }
+  document.getElementById("left").addEventListener("click", () => turn(-15));
+  document.getElementById("right").addEventListener("click", () => turn(15));
+  document.getElementById("fwd").addEventListener("click", () => step(8));
+  stage.addEventListener("keydown", e => {
+    const k = { ArrowLeft: () => turn(-15), ArrowRight: () => turn(15), ArrowUp: () => step(8), ArrowDown: () => step(-8) }[e.key];
+    if (k) { e.preventDefault(); k(); }
+  });
+
+  // pointer: hover a pin for its map tooltip, click a pin to be guided, click anywhere else to walk there
+  const tip = document.getElementById("tip");
+  function local(e) {
+    const r = cv.getBoundingClientRect();
+    return { ux: (e.clientX - r.left) / r.width * W * T, uy: (e.clientY - r.top) / r.height * H * T, r };
+  }
+  function pinAt(ux, uy) {
+    let best = null;
+    for (const m of MARKS) {
+      const p = screen(m.x + .5, m.z + .5), half = PIN * 0.36;
+      if (ux >= p.sx - half && ux <= p.sx + half && uy >= p.sy - PIN && uy <= p.sy + 2 && (!best || m.z > best.z)) best = m;
+    }
+    return best;
+  }
+  stage.addEventListener("pointermove", e => {
+    const { ux, uy } = local(e);
+    const m = pinAt(ux, uy);
+    hover = m;
+    stage.classList.toggle("over-pin", !!m);
+    if (!m) { tip.hidden = true; return; }
+    const p = screen(m.x + .5, m.z + .5);
+    tip.innerHTML = `<b>${esc(m.name)}</b><br><span>${KINDS[m.kind].label} · ${esc(m.owner)}</span><br><span>x ${m.x}, z ${m.z}</span>`;
+    tip.style.left = (p.sx / (W * T) * 100) + "%";
+    tip.style.top = ((p.sy - PIN) / (H * T) * 100) + "%";
+    tip.hidden = false;
+  });
+  stage.addEventListener("pointerleave", () => { hover = null; tip.hidden = true; stage.classList.remove("over-pin"); });
+  stage.addEventListener("click", e => {
+    const { ux, uy } = local(e);
+    const m = pinAt(ux, uy);
+    if (m) { go(m); return; }
+    const w = toWorld(ux / T, uy / T);
+    walk(w.x, w.z, true);
+  });
+
+  // ------------------------------------------------------------ playback
+  let last = 0;
+  function frame(now) {
+    const dt = last ? Math.min(0.1, (now - last) / 1000) : 0;
+    last = now;
+    if (walkTo) {
+      const dx = walkTo.x - player.x, dz = walkTo.z - player.z, d = Math.hypot(dx, dz), v = 48 * dt;   // 48 blocks a second
+      if (d <= v) { player.x = walkTo.x; player.z = walkTo.z; walkTo = null; }
+      else { player.x += dx / d * v; player.z += dz / d * v; }
+    }
+    updateBar(now);
+    updateList();
+    draw(now);
+    requestAnimationFrame(frame);
+  }
+
+  // ------------------------------------------------------------ the legend and who-sees-what
+  const legend = document.getElementById("legend");
+  for (const kind in KINDS) {
+    const li = document.createElement("li");
+    li.innerHTML = pinSVG(kind) + `<b>${KINDS[kind].label}</b><kbd>${esc(KINDS[kind].ex)}</kbd>`;
+    legend.appendChild(li);
+  }
+  const views = document.getElementById("views");
+  const VIEWS = [
+    { title: "You (Alex)", sees: m => true, tag: m => m.hidden ? "private" : "" },
+    { title: "Steve", sees: m => !m.hidden || m.owner === "Steve", tag: () => "" },
+    { title: "The web map", sees: m => !m.hidden, tag: () => "" },
+  ];
+  for (const v of VIEWS) {
+    const div = document.createElement("div");
+    div.className = "view";
+    let html = `<h3>${v.title}</h3><ul>`;
+    for (const m of MARKS) {
+      const ok = v.sees(m), tag = ok ? v.tag(m) : "not shown";
+      html += `<li class="${ok ? "" : "gone"}">${pinSVG(m.kind)}<span>${esc(m.name)}</span>${tag ? `<span class="tag">${tag}</span>` : ""}</li>`;
+    }
+    div.innerHTML = html + "</ul>";
+    views.appendChild(div);
+  }
+
+  // ------------------------------------------------------------ go
+  window.addEventListener("resize", resize);
+  refreshStop();
+  resize();
+  const start = () => requestAnimationFrame(frame);
+  if (document.fonts && document.fonts.load) document.fonts.load('1em "Silkscreen"').finally(start); else start();
+})();
+</script>
+</body>
+</html>

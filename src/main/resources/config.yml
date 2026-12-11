@@ -1,0 +1,12 @@
+# ShrubLandmarks - landmarks on the web map. Apply changes with /landmark reload.
+
+# Landmarks one player can have.
+max-per-player: 20
+# Longest landmark name, in characters.
+max-name-length: 32
+# The layer's name in the web map's layer list.
+layer-name: Landmarks
+# Pin size on the web map, in pixels.
+icon-size: 22
+# Guiding stops when you're this close (blocks).
+arrive-distance: 6
